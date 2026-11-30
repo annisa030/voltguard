@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VOLTGUARD - Smart Load Analyzer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #020617, #102b63);
+            color: white;
+        }
+
+        header {
+            padding: 25px 8%;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: rgba(30, 64, 175, 0.35);
+            border: 1px solid #3b82f6;
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard .card {
+            margin-bottom: 0;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-top: 0;
+        }
+
+        .dashboard h3 {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .value {
+            color: #38bdf8;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            color: #e2e8f0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #64748b;
+            background: #0f172a;
+            color: white;
+            font-size: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #0891b2;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .primary:hover {
+            background: #0e7490;
+        }
+
+        .add-button {
+            background: #0284c7;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .delete-button {
+            background: #dc2626;
+            color: white;
+            padding: 8px 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #475569;
+            text-align: left;
+        }
+
+        th {
+            color: #38bdf8;
+        }
+
+        .table-input {
+            min-width: 65px;
+            padding: 8px;
+        }
+
+        .result {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .warning {
+            color: #fca5a5;
+            font-weight: bold;
+        }
+
+        .safe {
+            color: #86efac;
+            font-weight: bold;
+        }
+
+        .progress-container {
+            background: #334155;
+            height: 18px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #22c55e;
+            transition: width 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ VOLTGUARD</h1>
+    <p>Smart Load Scenario Analyzer</p>
+</header>
+
+<main>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard">
+
+        <div class="card">
+            <h3>Total Daya</h3>
+            <div class="value" id="totalDaya">0 W</div>
+        </div>
+
+        <div class="card">
+            <h3>Arus Perkiraan</h3>
+            <div class="value" id="totalArus">0 A</div>
+        </div>
+
+        <div class="card">
+            <h3>Kapasitas Terpakai</h3>
+            <div class="value" id="persentase">0%</div>
+        </div>
+
+    </section>
+
+    <!-- PENGATURAN SISTEM -->
+    <section class="card">
+
+        <h2>Pengaturan Sistem</h2>
+
+        <label for="tegangan">
+            Tegangan (Volt)
+        </label>
+
+        <input
+            type="number"
+            id="tegangan"
+            value="220"
+            min="1"
+        >
+
+        <label for="kapasitas">
+            Kapasitas Beban Simulasi (Watt)
+        </label>
+
+        <input
+            type="number"
+            id="kapasitas"
+            value="1300"
+            min="1"
+        >
+
+        <button class="primary" onclick="analisisBeban()">
+            ANALISIS BEBAN
+        </button>
+
+    </section>
+
+    <!-- DAFTAR ALAT LISTRIK -->
+    <section class="card">
+
+        <h2>Daftar Alat Listrik</h2>
+
+        <p>
+            Masukkan alat listrik yang digunakan
+            dalam simulasi.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Alat</th>
+                    <th>Daya (W)</th>
+                    <th>Jumlah</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="daftarAlat">
+            </tbody>
+        </table>
+
+        <button class="add-button" onclick="tambahAlat()">
+            + Tambah Alat Listrik
+        </button>
+
+    </section>
+
+    <!-- HASIL ANALISIS -->
+    <section class="card">
+
+        <h2>Analisis Beban</h2>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="result" id="hasil">
+            Silakan tekan tombol ANALISIS BEBAN.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    VOLTGUARD © 2026
+    <br>
+    Smart Electrical Load Monitoring
+</footer>
+
+<script>
+
+    // DAFTAR ALAT LISTRIK AWAL
+    let alatListrik = [
+        {
+            nama: "Lampu LED",
+            daya: 10,
+            jumlah: 10
+        },
+        {
+            nama: "Kipas Angin",
+            daya: 50,
+            jumlah: 2
+        },
+        {
+            nama: "Proyektor",
+            daya: 300,
+            jumlah: 1
+        },
+        {
+            nama: "Dispenser",
+            daya: 350,
+            jumlah: 1
+        },
+        {
+            nama: "Televisi",
+            daya: 100,
+            jumlah: 1
+        },
+        {
+            nama: "Rice Cooker",
+            daya: 300,
+            jumlah: 1
+        }
+    ];
+
+    // MENAMPILKAN DAFTAR ALAT
+    function tampilkanAlat() {
+
+        const daftar = document.getElementById("daftarAlat");
+
+        daftar.innerHTML = "";
+
+        alatListrik.forEach(function(alat, index) {
+
+            const baris = document.createElement("tr");
+
+            baris.innerHTML = `
+                <td>
+                    <input
+                        class="table-input"
+                        type="text"
+                        value="${alat.nama}"
+                        onchange="ubahNama(${index}, this.value)"
+                    >
+                </td>
+
+                <td>
+                    <input
+                        class="table-input"
+                        type="number"
+                        min="0"
+                        value="${alat.daya}"
+                        onchange="ubahDaya(${index}, this.value)"
+                    >
+                </td>
+
+                <td>
+                    <input
+                        class="table-input"
+                        type="number"
+                        min="0"
+                        value="${alat.jumlah}"
+                        onchange="ubahJumlah(${index}, this.value)"
+                    >
+                </td>
+
+                <td>
+                    <button
+                        class="delete-button"
+                        onclick="hapusAlat(${index})"
+                    >
+                        Hapus
+                    </button>
+                </td>
+            `;
+
+            daftar.appendChild(baris);
+
+        });
+
+    }
+
+    // MENGUBAH NAMA ALAT
+    function ubahNama(index, nilai) {
+
+        alatListrik[index].nama = nilai;
+
+        analisisBeban();
+
+    }
+
+    // MENGUBAH DAYA ALAT
+    function ubahDaya(index, nilai) {
+
+        alatListrik[index].daya = Math.max(
+            0,
+            Number(nilai) || 0
+        );
+
+        analisisBeban();
+
+    }
+
+    // MENGUBAH JUMLAH ALAT
+    function ubahJumlah(index, nilai) {
+
+        alatListrik[index].jumlah = Math.max(
+            0,
+            Number(nilai) || 0
+        );
+
+        analisisBeban();
+
+    }
+
+    // MENAMBAHKAN ALAT LISTRIK
+    function tambahAlat() {
+
+        const nama = prompt("Masukkan nama alat listrik:");
+
+        if (nama === null || nama.trim() === "") {
+            return;
+        }
+
+        const daya = Number(
+            prompt("Masukkan daya alat dalam Watt:")
+        );
+
+        if (!Number.isFinite(daya) || daya <= 0) {
+            alert("Daya harus lebih dari 0 Watt.");
+            return;
+        }
+
+        const jumlah = Number(
+            prompt("Masukkan jumlah alat:")
+        );
+
+        if (!Number.isInteger(jumlah) || jumlah <= 0) {
+            alert("Jumlah alat harus bilangan bulat positif.");
+            return;
+        }
+
+        alatListrik.push({
+            nama: nama.trim(),
+            daya: daya,
+            jumlah: jumlah
+        });
+
+        tampilkanAlat();
+
+        analisisBeban();
+
+    }
+
+    // MENGHAPUS ALAT LISTRIK
+    function hapusAlat(index) {
+
+        alatListrik.splice(index, 1);
+
+        tampilkanAlat();
+
+        analisisBeban();
+
+    }
+
+    // ANALISIS BEBAN LISTRIK
+    function analisisBeban() {
+
+        const tegangan = Number(
+            document.getElementById("tegangan").value
+        );
+
+        const kapasitas = Number(
+            document.getElementById("kapasitas").value
+        );
+
+        if (
+            !Number.isFinite(tegangan) ||
+            !Number.isFinite(kapasitas) ||
+            tegangan <= 0 ||
+            kapasitas <= 0
+        ) {
+
+            document.getElementById("hasil").innerHTML =
+                "Tegangan dan kapasitas harus lebih dari 0.";
+
+            return;
+        }
+
+        let totalDaya = 0;
+
+        alatListrik.forEach(function(alat) {
+
+            totalDaya += alat.daya * alat.jumlah;
+
+        });
+
+        const arus = totalDaya / tegangan;
+
+        const persen = (totalDaya / kapasitas) * 100;
+
+        // DASHBOARD
+        document.getElementById("totalDaya").textContent =
+            totalDaya.toFixed(0) + " W";
+
+        document.getElementById("totalArus").textContent =
+            arus.toFixed(2) + " A";
+
+        document.getElementById("persentase").textContent =
+            persen.toFixed(1) + "%";
+
+        // PROGRESS BAR
+        const progress = document.getElementById("progress");
+
+        progress.style.width =
+            Math.min(persen, 100) + "%";
+
+        if (persen > 100) {
+
+            progress.style.background = "#ef4444";
+
+        } else if (persen >= 80) {
+
+            progress.style.background = "#f59e0b";
+
+        } else {
+
+            progress.style.background = "#22c55e";
+
+        }
+
+        // STATUS BEBAN
+        let status = "";
+
+        if (totalDaya > kapasitas) {
+
+            status = `
+                <p class="warning">
+                    ⚠️ BEBAN BERLEBIH!
+                </p>
+
+                Total daya melebihi kapasitas
+                simulasi sebesar
+                ${(totalDaya - kapasitas).toFixed(0)} W.
+            `;
+
+        } else if (persen >= 80) {
+
+            status = `
+                <p class="warning">
+                    ⚠️ BEBAN MENDEKATI BATAS
+                </p>
+
+                Penggunaan kapasitas sudah mencapai
+                ${persen.toFixed(1)}%.
+            `;
+
+        } else {
+
+            status = `
+                <p class="safe">
+                    ✓ BEBAN DALAM BATAS SIMULASI
+                </p>
+
+                Kapasitas masih mencukupi.
+            `;
+
+        }
+
+        document.getElementById("hasil").innerHTML = `
+            <strong>Total Daya:</strong>
+            ${totalDaya.toFixed(0)} W
+
+            <br>
+
+            <strong>Arus Perkiraan:</strong>
+            ${arus.toFixed(2)} A
+
+            <br>
+
+            <strong>Kapasitas:</strong>
+            ${kapasitas} W
+
+            <br>
+
+            <strong>Kapasitas Terpakai:</strong>
+            ${persen.toFixed(1)}%
+
+            <br>
+
+            ${status}
+        `;
+
+    }
+
+    // MEMULAI APLIKASI
+    tampilkanAlat();
+
+    analisisBeban();
+
+</script>
+
+</body>
+</html>
